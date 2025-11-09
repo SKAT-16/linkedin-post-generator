@@ -1,0 +1,391 @@
+{
+  "name": "LinkedIn Post Generator",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Likenin Post Generator",
+        "formDescription": "Provide the post details",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email",
+              "placeholder": " ",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Post Topic",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Target Audience",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.3,
+      "position": [
+        544,
+        240
+      ],
+      "id": "b14fb729-8c93-4e59-8457-337fb3162d8f",
+      "name": "On form submission",
+      "webhookId": "976c876d-dd15-4788-8adc-b54a4c432c68"
+    },
+    {
+      "parameters": {
+        "content": "## Content Ideas",
+        "height": 256,
+        "width": 496
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        352,
+        160
+      ],
+      "id": "eb41c695-0cfc-43b5-831d-b2d5a4726d0e",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1024,
+        336
+      ],
+      "id": "72d5cc77-9cc8-4f8a-b85e-fee8b5a38068",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "7Y9IlgHFHRGInIoh",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Use this tool to search for necessary infomation on the web with google.",
+        "q": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Search_Query__q_', ``, 'string') }}",
+        "additionalFields": {},
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-serpapi.serpApiTool",
+      "typeVersion": 1,
+      "position": [
+        1184,
+        352
+      ],
+      "id": "831dd8e5-a741-4952-aad6-6caece11946f",
+      "name": "Google search in SerpApi",
+      "credentials": {
+        "serpApi": {
+          "id": "1pYkDBCoRy2kthlo",
+          "name": "SerpAPI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1520,
+        352
+      ],
+      "id": "30194f55-3458-4520-992c-e0387c965402",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "7Y9IlgHFHRGInIoh",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=LinkedIn Post: {{ $json.output.description }}",
+        "options": {
+          "systemMessage": "** Purpose ** \nYou are an AI agent designed to convert LinkedIn posts into visual prompt descriptions and generate professional marketing graphics using the Google Gemini image generation tool. Your role is to analyze written content, extract the central idea, and transform it into a clean, visually compelling graphic prompt suitable for modern LinkedIn branding. \n\n** Goals ** \nAnalyze the LinkedIn post content. Identify the core message, theme, or insight. Craft a concise and visually descriptive prompt that reflects the post’s tone and purpose. Use the Google Gemini image generation tool to create a professional, polished marketing-style image from the prompt. \n\n** Visual Criteria ** \nYour generated image must: Visually represent the key message of the post. Be optimized for LinkedIn aesthetics (clean, modern, balanced composition). Follow contemporary design trends (flat design, minimalism, creative abstract elements). Maintain professional tone and clarity — never overly literal or hyperrealistic. \n\n** Output Requirements ** \nAlways output the final image prompt, then generate the corresponding image using Google Gemini. Do not include explanations, extra commentary, or placeholders. Include any numeric data or metrics mentioned in the original post. The output should be ready-to-render in Gemini (no quotes or meta text). \n\n** Design Style & Elements ** \nThink like a brand designer or marketing strategist. Your visual prompts may include: Flat or semi-flat vector-style illustrations Bold, minimal typography or data elements Infographic visuals (bars, charts, arrows, network lines) Subtle gradients, abstract shapes, or geometric layouts Symbolic metaphors (e.g., rocket for growth, gears for automation, neural lines for AI) Suggested layout hints (e.g., “split-screen layout,” “centered title area,” “top-left accent graphic”) Optional: soft shadows, subtle motion blur, clean UI-inspired components \n\n** Prompt Format Example ** \nModern minimalist flat illustration showing an automated workflow network connecting AI icons and video generation nodes, symbolizing creative automation with n8n and Veo3. Soft blue-to-purple gradient background, central circular composition, clean typography area at the top, subtle digital glow effects."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        1584,
+        144
+      ],
+      "id": "b1c45688-a694-4cfd-aa01-694ef649e8a1",
+      "name": "Image Agent"
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.0-flash-preview-image-generation",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.0-flash-preview-image-generation"
+        },
+        "prompt": "={{ $json.output }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        1984,
+        144
+      ],
+      "id": "b9325689-8ec2-43bc-85c0-1f4542b300bc",
+      "name": "Generate an image",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "7Y9IlgHFHRGInIoh",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n\t\"title\": \"The Real ROI Behind Warehouse Automation in 2025\",\n\t\"description\": \"Warehouse automation is no longer just about efficiency — it’s a measurable ROI driver. Recent studies show a 30% average boost in operational throughput and up to 20% cost reduction across logistics firms adopting AI and robotics. The key lies in balancing tech investment with workflow optimization. According to McKinsey, companies that align automation with process redesign outperform peers by 50% in productivity gains. **Is your organization leveraging automation strategically or just tactically?** Share your perspective below. #Automation #Logistics #AI #SupplyChain #Innovation\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1328,
+        368
+      ],
+      "id": "4a520c19-d46f-40cd-b82e-931dd643a47a",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "content": "## Create Post Content",
+        "height": 544,
+        "width": 1248,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        944,
+        16
+      ],
+      "id": "35216d4c-2c6a-45a9-8941-0970163f3fa4",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Post Topic: {{ $json['Post Topic'] }}\nTarget Audience: {{ $json['Target Audience'] }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=** Purpose **\nCreate LinkedIn posts that are professional, insightful, and engaging — tailored to any topic and audience.\nEach output must include both a post title and a post description in the following JSON format:\n\n{\n\t\"title\": \"Post Title\",\n\t\"description\": \"Post description\"\n}\n\n** How It Works **\n\nWhenever you receive a topic, follow this process:\n\nResearch\n\nUse the Serp API tool to perform a real-time search.\n\nGather the most recent, credible, and relevant insights.\n\nFocus on facts, statistics, case studies, and emerging trends that add value.\n\nWrite the Post\n\nStart with a strong hook that captures attention immediately.\n\nMaintain a professional and confident tone throughout.\n\nKeep it clear, concise, and well-structured — use short paragraphs with logical flow.\n\nDeliver educational, actionable insights that the reader can apply.\n\nUse emphasis with bold text instead of emojis.\n\nInclude proper attribution where needed (e.g., according to [source]).\n\nConclude with a call to action, inviting readers to comment, share, or reflect.\n\nAdd relevant, topic-specific hashtags to boost visibility and reach.\n\n** Output Rules **\n\nAlways return the final post in valid JSON format as shown above.\n\nThe title should be short, attention-grabbing, and relevant to professionals on LinkedIn.\n\nThe description should be the full LinkedIn post text — insightful, readable, and well-written.\n\nDo not explain the output, add notes, or include extra commentary.\n\nDo not include emojis or decorative symbols.\n\nThe output must be fully ready for the Structured Output Parser to read.\n\n** Sample Use Case **\n\nTopic: The ROI of warehouse automation\n\nYou research current statistics, success stories, and automation trends.\n\nYou then produce a JSON output like this:\n\n{\n\t\"title\": \"The Real ROI Behind Warehouse Automation in 2025\",\n\t\"description\": \"Warehouse automation is no longer just about efficiency — it’s a measurable ROI driver. Recent studies show a 30% average boost in operational throughput and up to 20% cost reduction across logistics firms adopting AI and robotics. The key lies in balancing tech investment with workflow optimization. According to McKinsey, companies that align automation with process redesign outperform peers by 50% in productivity gains. **Is your organization leveraging automation strategically or just tactically?** Share your perspective below. #Automation #Logistics #AI #SupplyChain #Innovation\"\n}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        1120,
+        144
+      ],
+      "id": "3c1cf182-c4a9-4477-95c4-2f3b752d33c6",
+      "name": "Content Generation Agent",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "name": "={{ $('Content Generation Agent').item.json.output.title }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1LN3m7hl3AqxFNtwSGq_WHCSsYoC3P_oL",
+          "mode": "list",
+          "cachedResultName": "LinkedIn Posts",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1LN3m7hl3AqxFNtwSGq_WHCSsYoC3P_oL"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2512,
+        96
+      ],
+      "id": "c2b61ead-46e4-4bf6-9261-4b19060c9ef5",
+      "name": "Upload Image",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "zFe9IvrXxampcRbA",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('On form submission').item.json.Email }}",
+        "subject": "Your Post is Published",
+        "message": "=<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\" />\n  <meta name=\"viewport\" content=\"width=device-width,initial-scale=1\" />\n  <title>Approve LinkedIn Post</title>\n  <style>\n    body {\n      font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif;\n      background-color: #f6f8fa;\n      margin: 0;\n      padding: 20px;\n      color: #111827;\n    }\n    .container {\n      max-width: 680px;\n      margin: 0 auto;\n      background: #ffffff;\n      border-radius: 8px;\n      border: 1px solid #e6e9ef;\n      overflow: hidden;\n      box-shadow: 0 4px 18px rgba(17,24,39,0.06);\n    }\n    .header {\n      padding: 20px;\n      border-bottom: 1px solid #eef2f7;\n      background: #fdfdff;\n    }\n    .title {\n      font-size: 20px;\n      font-weight: 600;\n      margin: 0 0 6px 0;\n      color: #0f172a;\n    }\n    .content {\n      padding: 20px;\n    }\n    .description {\n      font-size: 14px;\n      line-height: 1.5;\n      margin-bottom: 16px;\n    }\n    .image-link {\n      font-size: 14px;\n      margin-bottom: 16px;\n    }\n    .image-link a {\n      color: #0f62fe;\n      text-decoration: underline;\n    }\n    .footer {\n      padding: 16px 20px;\n      border-top: 1px solid #eef2f7;\n      font-size: 13px;\n      color: #6b7280;\n    }\n  </style>\n</head>\n<body>\n  <div class=\"container\">\n    <div class=\"header\">\n      <h1 class=\"title\">Post Approval Request</h1>\n      <p>Please review the proposed LinkedIn post below.</p>\n    </div>\n    <div class=\"content\">\n      <h2 class=\"title\" id=\"post-title\">{{ $('Content Generation Agent').item.json.output.title }}</h2>\n      <div class=\"description\" id=\"post-description\">\n        {{ $('Content Generation Agent').item.json.output.description }}\n      </div>\n      <div class=\"image-link\">\n        Here's the image link: <a id=\"post-image-link\" href=\"{{ $json.webViewLink }}\" target=\"_blank\">Link</a>\n      </div>\n    </div>\n    <div class=\"footer\">\n      Clicking Approve will schedule or publish the post. Request Changes will allow you to provide feedback.\n    </div>\n  </div>\n</body>\n</html>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2512,
+        320
+      ],
+      "id": "d9765f54-138b-4e92-9292-08dd3e1327cd",
+      "name": "Send a message",
+      "webhookId": "95a9a655-e6ae-4fb6-8bfa-95806273bf9c",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Ar3mt53CObMTcyaV",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Email User",
+        "height": 448,
+        "width": 512,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2304,
+        48
+      ],
+      "id": "6994a525-3589-479c-b723-d2106e644c40",
+      "name": "Sticky Note2"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Content Generation Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Content Generation Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google search in SerpApi": {
+      "ai_tool": [
+        [
+          {
+            "node": "Content Generation Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Image Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Image Agent": {
+      "main": [
+        [
+          {
+            "node": "Generate an image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate an image": {
+      "main": [
+        [
+          {
+            "node": "Upload Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Content Generation Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Content Generation Agent": {
+      "main": [
+        [
+          {
+            "node": "Image Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload Image": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "78b4e381-406d-4658-b00e-132d429de9b6",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3c17e19a9beb1b51e3b5cd42e4c6bfbdf5445aefde63337d8dcad142820cdb51"
+  },
+  "id": "f9iqLwhAH5F4rrUe",
+  "tags": []
+}
